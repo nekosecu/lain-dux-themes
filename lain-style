@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""A Serial Experiments Lain inspired theme for Dux Shell (DMS) on niri.
+"""Serial Experiments Lain inspired themes for Dux Shell (DMS) on niri.
 
-  lain-style apply [--layout]   --layout also arranges the bar widgets
+  lain-style apply [cyberia|protocol7] [--wide] [--layout]
+      --wide    the wide-lens version of the wallpaper
+      --layout  also arranges the bar widgets
   lain-style restore            puts back what was there before
 """
 import json, os, re, shutil, subprocess, sys, time
@@ -185,7 +187,7 @@ def apply_alacritty(t, light):
     if 'colors' in conf: warn('your alacritty.toml has its own [colors], they win over the style')
 
 
-def apply_style(name, layout):
+def apply_style(name, layout, wide=False):
     if name not in STYLES: sys.exit(f'Unknown style "{name}". Available: ' + ', '.join(STYLES))
     if not SETTINGS.exists(): sys.exit(f'{SETTINGS} not found. Dux Shell (DMS) 2.x has to be set up first.')
     t = STYLES[name]; c, light = t['c'], t['light']
@@ -217,7 +219,9 @@ def apply_style(name, layout):
     time.sleep(1.5)                      # Dux watches the file
     if ipc('theme', 'light' if light else 'dark') is None: warn('Dux Shell is not running, start it to see the colours')
     else:
-        ipc('wallpaper', 'set', str(DATA / 'wallpapers' / f'{name}.png'))
+        picture = Path(t['wallpaper'])
+        if wide: picture = picture.with_stem(picture.stem + '-wide')
+        ipc('wallpaper', 'set', str(DATA / 'wallpapers' / picture))
         dms_border(3)
     scheme = 'DankMatugen' + ('Light' if light else 'Dark')
     if (HOME / f'.local/share/color-schemes/{scheme}.colors').exists():
@@ -254,8 +258,8 @@ def restore():
 
 def main(a):
     if a == ['restore']: restore()
-    elif a[:1] == ['apply'] and len(names := [x for x in a[1:] if x != '--layout']) < 2:
-        apply_style(names[0] if names else next(iter(STYLES)), '--layout' in a)
+    elif a[:1] == ['apply'] and len(names := [x for x in a[1:] if x not in ('--layout', '--wide')]) < 2:
+        apply_style(names[0] if names else next(iter(STYLES)), '--layout' in a, '--wide' in a)
     else: sys.exit(__doc__)
 
 
