@@ -62,10 +62,6 @@ Drawn by [`draw-wallpaper.py`](draw-wallpaper.py), so you can change the colours
 | ![Wired](screenshots/wired.jpg) | ![Overexposed](screenshots/overexposed.jpg) |
 | ![Protocol 7](screenshots/protocol7.jpg) | ![Layer 01](screenshots/layer01.jpg) |
 
-## По-русски
-
-Четыре стиля по мотивам «Экспериментов Лэйн» для Dux Shell и niri. Установка: `./install.sh wired`, переключение: `lain` в меню запуска, вернуть как было: `lain-style restore`.
-
 ## License
 
 [MIT](LICENSE), wallpapers included. Made with the help of Claude Code. A fan project, not affiliated with the creators of *Serial Experiments Lain*.
