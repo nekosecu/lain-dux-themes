@@ -71,7 +71,8 @@
   "ws": "lines",
   "load": true,
   "widgetBg": "primaryContainer",
-  "wallpaper": "lain.png"
+  "wallpaper": "lain.png",
+  "active": "#8A6F49"
  },
  "protocol7": {
   "title": "Protocol 7",

@@ -108,6 +108,8 @@ layer-rule {
     }
 }
 ''' if dock_rule else ''
+    # a theme may dim the active border; Dux would otherwise use the accent
+    active = f'\n        active-color "{t["active"]}"' if t.get('active') else ''
     return f'''// {t['title']}: written by lain-style, will be overwritten.
 layout {{
     focus-ring {{
@@ -115,7 +117,7 @@ layout {{
     }}
     border {{
         on
-        inactive-color "{t['inactive']}"
+        inactive-color "{t['inactive']}"{active}
     }}
 }}
 {rule}'''
