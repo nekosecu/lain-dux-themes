@@ -53,7 +53,7 @@ def dms_border(size):
 
 def shell_values(t, name, light):
     v = dict(currentThemeName='custom', currentThemeCategory='custom', customThemeFile=str(STATE / f'{name}.theme.json'),
-             radiusMode='scale', radiusStrength=t['radius'], blurEnabled=True, popupTransparency=t['popup'],
+             radiusMode='scale', radiusStrength=t['radius'], fontScale=1.15, blurEnabled=True, popupTransparency=t['popup'],
              foregroundLayerTransparency=1.0 if light else .92, blurBorderEnabled=True, blurBorderColor='outline',
              blurBorderOpacity=.45 if light else .35, blurLayerOutlineOpacity=0, dankLauncherV2BorderEnabled=False,
              controlCenterTileColorMode='primaryContainer', buttonColorMode='primary', systemTrayIconTintMode='monochrome',
@@ -139,6 +139,12 @@ def alacritty_text(t, light):
     return f'''# {t['title']}: written by lain-style, will be overwritten.
 [window]
 opacity = {0.95 if light else 0.90}
+
+[font]
+size = 13
+
+[font.normal]
+family = "{t['mono']}"
 
 [colors.primary]
 background = "{c['surface']}"

@@ -32,7 +32,13 @@ lain-style restore                  # your previous look
 
 Without `--layout` your bar widgets stay where they are.
 
-**Needs:** Dux Shell / DMS 2.x and Python 3.11+. niri, Alacritty and KDE apps are themed when present. Fonts: Adwaita Sans, Adwaita Mono, Noto Serif; a missing font is skipped.
+**Needs:** Dux Shell / DMS 2.x and Python 3.11+. niri, Alacritty and KDE apps are themed when present. Fonts: IBM Plex, Inter and JetBrains Mono; a missing font is skipped. On Arch:
+
+```sh
+sudo pacman -S --needed ttf-ibm-plex inter-font ttf-jetbrains-mono
+```
+
+Text is scaled with Dux's own font scale (1.15), so it follows any display scale.
 
 ## Colours only
 
