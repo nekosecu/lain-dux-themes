@@ -1,0 +1,12 @@
+{
+  "id": "lainStack",
+  "name": "Workspace stack",
+  "description": "Workspaces stacked top to bottom, like in niri. Click or scroll to switch.",
+  "version": "1.0.0",
+  "author": "nekosecu",
+  "icon": "more_horiz",
+  "type": "widget",
+  "component": "./Widget.qml",
+  "compositors": ["niri"],
+  "permissions": []
+}

@@ -21,6 +21,8 @@ INCLUDE = 'include "lain-style.kdl"'
 STYLES = json.loads((DATA / 'styles.json').read_text())
 KDE = (('dolphinrc', 'UiSettings'), ('kdeglobals', 'General'))
 WIDGETS = ('leftWidgets', 'centerWidgets', 'rightWidgets')
+PLUGINS = ('lainStack', 'lainColumns')      # our two bar widgets, used by --layout
+PLUGIN_DIR, PLUGIN_CONF = CONF / 'dms/plugins', CONF / 'dms/plugin_settings.json'
 
 
 def warn(text): print('  ! ' + text, file=sys.stderr)
@@ -70,7 +72,7 @@ def bar_values(bar, t, layout):
     v = dict(t['bar'])
     if layout:
         load = ['cpuUsage', 'memUsage'] if t['load'] else []
-        v.update(leftWidgets=['launcherButton', 'workspaceSwitcher', 'focusedWindow'], centerWidgets=['clock'],
+        v.update(leftWidgets=['launcherButton', *PLUGINS], centerWidgets=['clock'],
                  rightWidgets=['systemTray', *load, 'notificationButton', 'controlCenterButton'])
     for side in WIDGETS:
         new = []
@@ -189,6 +191,26 @@ def apply_alacritty(t, light):
     if 'colors' in conf: warn('your alacritty.toml has its own [colors], they win over the style')
 
 
+def add_plugins():
+    conf = json.loads(PLUGIN_CONF.read_text()) if PLUGIN_CONF.exists() else {}
+    for p in PLUGINS:
+        shutil.copytree(DATA / 'plugins' / p, PLUGIN_DIR / p, dirs_exist_ok=True)
+        conf.setdefault(p, {})['enabled'] = True
+    put(PLUGIN_CONF, json.dumps(conf, indent=2))
+    time.sleep(2)                      # Dux scans the plugin folder
+    for p in PLUGINS: ipc('plugins', 'enable', p)
+
+
+def remove_plugins():
+    for p in PLUGINS:
+        if not (PLUGIN_DIR / p).exists(): continue
+        ipc('plugins', 'disable', p)
+        shutil.rmtree(PLUGIN_DIR / p)
+    if PLUGIN_CONF.exists():
+        conf = json.loads(PLUGIN_CONF.read_text())
+        if any([conf.pop(p, None) for p in PLUGINS]): put(PLUGIN_CONF, json.dumps(conf, indent=2))
+
+
 def apply_style(name, layout, wide=False):
     if name not in STYLES: sys.exit(f'Unknown style "{name}". Available: ' + ', '.join(STYLES))
     if not SETTINGS.exists(): sys.exit(f'{SETTINGS} not found. Dux Shell (DMS) 2.x has to be set up first.')
@@ -215,6 +237,7 @@ def apply_style(name, layout, wide=False):
     put(STATE / f'{name}.theme.json', json.dumps({'dark': theme, 'light': theme}, indent=2))
     apply_alacritty(t, light)
     apply_niri(t)
+    if layout: add_plugins()
     s.update(values)
     for old, new in bars + docks: old.update(new)
     put(SETTINGS, json.dumps(s, indent=2, ensure_ascii=False))
@@ -240,6 +263,7 @@ def restore():
         for key, conf in (('bars', 'barConfigs'), ('docks', 'dockConfigs')):
             for item in s.get(conf, []): put_back(item, saved[key].get(str(item.get('id')), {}))
         put(SETTINGS, json.dumps(s, indent=2, ensure_ascii=False))
+    remove_plugins()
     if NIRI.exists() and INCLUDE in NIRI.read_text():
         put(NIRI, re.sub(r'\n?' + re.escape(INCLUDE) + r'\n?', '', NIRI.read_text()))
     if ALA.exists():

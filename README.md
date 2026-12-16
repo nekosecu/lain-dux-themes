@@ -19,7 +19,7 @@ Two complete desktop looks inspired by *Serial Experiments Lain*, for [Dux Shell
 ```bash
 git clone https://github.com/nekosecu/lain-dux-themes
 cd lain-dux-themes
-./install.sh apply
+./install.sh apply --layout
 ```
 
 No root needed. Later, from the launcher (type `lain`) or the terminal:
@@ -28,11 +28,25 @@ No root needed. Later, from the launcher (type `lain`) or the terminal:
 lain-style apply                     # Cyberia
 lain-style apply protocol7
 lain-style apply cyberia --wide      # the wide-lens wallpaper
-lain-style apply cyberia --layout    # also arranges the bar widgets
+lain-style apply cyberia --layout    # also arranges the bar as in the screenshots
 lain-style restore                   # your previous look
 ```
 
 Without `--layout` your bar widgets stay where they are.
+
+## Bar widgets
+
+`--layout` adds two small plugins from [`plugins/`](plugins):
+
+- **lainStack**: workspaces stacked top to bottom, as niri arranges them. Click or scroll to switch.
+- **lainColumns**: the focused app with one dot per window on the workspace, so you can see how far you can scroll left and right.
+
+## Optional tweaks
+
+Not applied by the installer:
+
+- Firefox: if the orange address-bar links are hard to read, put `.urlbar, .urlbarView { --link-color: color-mix(in srgb, AccentColor 30%, FieldText) !important; }` in `chrome/userChrome.css` and enable `toolkit.legacyUserProfileCustomizations.stylesheets`.
+- Dolphin: folders with previews stay blue. Turn off **Folders** in Configure Dolphin → Interface → Previews.
 
 **Needs:** Dux Shell / DMS 2.x and Python 3.11+. niri, Alacritty and KDE apps are themed when present. Font: IBM Plex Mono; if it is missing, yours is kept. On Arch:
 

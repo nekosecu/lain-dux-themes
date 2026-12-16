@@ -28,6 +28,7 @@ fi
 mkdir -p "$DEST/wallpapers" "$APPS" "$BIN"
 cp "$SRC/styles.json" "$DEST/"; install -m 755 "$SRC/lain-style" "$DEST/lain-style"
 cp "$SRC"/wallpapers/*.png "$DEST/wallpapers/"
+cp -r "$SRC/plugins" "$DEST/"
 ln -sfn "$DEST/lain-style" "$BIN/lain-style"
 for s in "${OLD[@]}"; do rm -f "$APPS/lain-style-$s.desktop" "$DEST/wallpapers/$s.png"; done
 rm -f "$DEST/wallpapers/protocol7.png"
