@@ -189,7 +189,7 @@
   ],
   "font": "Adwaita Mono",
   "mono": "Adwaita Mono",
-  "radius": 0,
+  "radius": 10, "winRadius": 0,
   "gaps": 6,
   "popup": 0.94,
   "inactive": "#2a342d",

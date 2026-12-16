@@ -57,7 +57,7 @@ def shell_values(t, name, light):
              foregroundLayerTransparency=1.0 if light else .92, blurBorderEnabled=True, blurBorderColor='outline',
              blurBorderOpacity=.45 if light else .35, blurLayerOutlineOpacity=0, dankLauncherV2BorderEnabled=False,
              controlCenterTileColorMode='primaryContainer', buttonColorMode='primary', systemTrayIconTintMode='monochrome',
-             niriLayoutGapsOverride=t['gaps'])
+             niriLayoutGapsOverride=t['gaps'], niriLayoutRadiusOverride=t.get('winRadius', -1))
     families = run('fc-list', ':', 'family') or ''
     for key, font in (('fontFamily', t['font']), ('monoFontFamily', t['mono'])):
         if font in families: v[key] = font
