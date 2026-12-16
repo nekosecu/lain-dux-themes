@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Installs the lain-style command, wallpapers and launcher entries for the current user.
+# Installs the lain-style command, the wallpaper and a launcher entry for the current user.
 #   ./install.sh                     install only
-#   ./install.sh wired [--layout]    install and apply a style
+#   ./install.sh apply [--layout]    install and apply the theme
 #   ./install.sh --uninstall         restore the previous look and remove everything
 set -euo pipefail
 REPO="https://github.com/nekosecu/lain-dux-themes"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"; DEST="$DATA/lain-styles"; APPS="$DATA/applications"; BIN="$HOME/.local/bin"
-STYLES=(wired overexposed protocol7 layer01)
+OLD=(wired overexposed layer01)      # styles of version 1, cleaned up on update
 
 if [[ "${1:-}" == --uninstall ]]; then
     if [[ -f "$DEST/lain-style" ]]; then python3 "$DEST/lain-style" restore; fi
-    for s in "${STYLES[@]}"; do rm -f "$APPS/lain-style-$s.desktop"; done
+    for s in protocol7 "${OLD[@]}"; do rm -f "$APPS/lain-style-$s.desktop"; done
     if [[ "$(readlink "$BIN/lain-style" 2>/dev/null)" == "$DEST/lain-style" ]]; then rm -f "$BIN/lain-style"; fi
     rm -rf "$DEST"; echo "Removed."; exit 0
 fi
@@ -29,18 +29,16 @@ mkdir -p "$DEST/wallpapers" "$APPS" "$BIN"
 cp "$SRC/styles.json" "$DEST/"; install -m 755 "$SRC/lain-style" "$DEST/lain-style"
 cp "$SRC"/wallpapers/*.png "$DEST/wallpapers/"
 ln -sfn "$DEST/lain-style" "$BIN/lain-style"
-for s in "${STYLES[@]}"; do
-    title="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["title"])' "$DEST/styles.json" "$s")"
-    cat > "$APPS/lain-style-$s.desktop" <<D
+for s in "${OLD[@]}"; do rm -f "$APPS/lain-style-$s.desktop" "$DEST/wallpapers/$s.png"; done
+cat > "$APPS/lain-style-protocol7.desktop" <<D
 [Desktop Entry]
 Type=Application
-Name=Lain: $title
-Exec="$DEST/lain-style" apply $s
+Name=Lain: Protocol 7
+Exec="$DEST/lain-style" apply
 Icon=preferences-desktop-theme
 Categories=Settings;
 Keywords=lain;style;theme;
 D
-done
-echo "Installed. Type \"lain\" in the launcher or run: lain-style apply wired"
+echo "Installed. Type \"lain\" in the launcher or run: lain-style apply"
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "Note: $BIN is not in PATH, use $DEST/lain-style";; esac
-if [[ $# -gt 0 ]]; then python3 "$DEST/lain-style" apply "$@"; fi
+if [[ "${1:-}" == apply ]]; then python3 "$DEST/lain-style" "$@"; fi

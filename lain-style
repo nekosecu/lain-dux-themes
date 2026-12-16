@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Four Serial Experiments Lain inspired styles for Dux Shell (DMS) on niri.
+"""A Serial Experiments Lain inspired theme for Dux Shell (DMS) on niri.
 
-  lain-style list
-  lain-style apply <style> [--layout]   --layout also arranges the bar widgets
-  lain-style restore                    puts back what was there before
+  lain-style apply [--layout]   --layout also arranges the bar widgets
+  lain-style restore            puts back what was there before
 """
 import json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
@@ -56,7 +55,7 @@ def shell_values(t, name, light):
              radiusMode='scale', radiusStrength=t['radius'], fontScale=1.15, blurEnabled=True, popupTransparency=t['popup'],
              foregroundLayerTransparency=1.0 if light else .92, blurBorderEnabled=True, blurBorderColor='outline',
              blurBorderOpacity=.45 if light else .35, blurLayerOutlineOpacity=0, dankLauncherV2BorderEnabled=False,
-             controlCenterTileColorMode='primaryContainer', buttonColorMode='primary', systemTrayIconTintMode='monochrome',
+             controlCenterTileColorMode='primaryContainer', buttonColorMode='primary', widgetBackgroundColor=t['widgetBg'], systemTrayIconTintMode='monochrome',
              niriLayoutGapsOverride=t['gaps'], niriLayoutRadiusOverride=t.get('winRadius', -1))
     families = run('fc-list', ':', 'family') or ''
     for key, font in (('fontFamily', t['font']), ('monoFontFamily', t['mono'])):
@@ -187,7 +186,7 @@ def apply_alacritty(t, light):
 
 
 def apply_style(name, layout):
-    if name not in STYLES: sys.exit('Unknown style. Available: ' + ', '.join(STYLES))
+    if name not in STYLES: sys.exit(f'Unknown style "{name}". Available: ' + ', '.join(STYLES))
     if not SETTINGS.exists(): sys.exit(f'{SETTINGS} not found. Dux Shell (DMS) 2.x has to be set up first.')
     t = STYLES[name]; c, light = t['c'], t['light']
     s = json.loads(SETTINGS.read_text())
@@ -254,10 +253,9 @@ def restore():
 
 
 def main(a):
-    if a[:1] == ['list']:
-        for k, t in STYLES.items(): print(f"{k:12} {t['title']}: {t['comment']}")
-    elif a[:1] == ['restore'] and len(a) == 1: restore()
-    elif a[:1] == ['apply'] and len(a) > 1 and set(a[2:]) <= {'--layout'}: apply_style(a[1], '--layout' in a)
+    if a == ['restore']: restore()
+    elif a[:1] == ['apply'] and len(names := [x for x in a[1:] if x != '--layout']) < 2:
+        apply_style(names[0] if names else next(iter(STYLES)), '--layout' in a)
     else: sys.exit(__doc__)
 
 
