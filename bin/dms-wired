@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Runs Dux Shell with the Wired Inverse patches (~/.local/share/wired-inverse/shell/patch.py).
+# The patched UI is cached per dms version. Each patch is independent, so a Dux update can switch
+# one off without breaking the rest. If nothing can be patched, plain dms starts instead.
+# Report: ~/.cache/dms-wired-ui/<hash>/.wired-report
+set -euo pipefail
+
+DMS_BIN=$(command -v dms) || { echo "dms-wired: Dux Shell (dms) is not installed" >&2; exit 127; }
+PATCHER="${XDG_DATA_HOME:-$HOME/.local/share}/wired-inverse/shell/patch.py"
+
+# Called once by hyprland.lua. If dms runs as a systemd service, start that one instead of a second copy.
+if [ "${1:-}" = "--session-start" ]; then
+    shift
+    if systemctl --user is-enabled --quiet dms.service 2>/dev/null; then
+        exec systemctl --user start dms.service
+    fi
+fi
+
+command -v python3 >/dev/null && [ -f "$PATCHER" ] || exec "$DMS_BIN" run "$@"
+BIN_HASH=$(cat "$DMS_BIN" "$PATCHER" | sha256sum | cut -c1-12)
+CACHE_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/dms-wired-ui"
+UI_DIR="$CACHE_ROOT/$BIN_HASH"
+
+prepare_ui() {
+    local tmp_run tmp_ui extracted=""
+    tmp_run=$(mktemp -d "${TMPDIR:-/tmp}/dms-extract.XXXXXX")
+    tmp_ui=$(mktemp -d "$CACHE_ROOT/.build.XXXXXX")
+    chmod 700 "$tmp_run"
+    cleanup_tmp() {
+        chmod -R u+w "$tmp_run" "$tmp_ui" 2>/dev/null || true
+        rm -rf "$tmp_run" "$tmp_ui" 2>/dev/null || true
+    }
+
+    # Trigger dms's own embedded VFS extraction into isolated runtime dir (no WAYLAND_DISPLAY needed)
+    env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
+        XDG_RUNTIME_DIR="$tmp_run" "$DMS_BIN" run >/dev/null 2>&1 &
+    local pid=$!
+    # dms unpacks into .extract-* and renames it when complete, so dot directories are not ready yet
+    for _ in $(seq 1 150); do
+        extracted=$(find "$tmp_run/dms-shell" -mindepth 2 -maxdepth 2 -name shell.qml -not -path '*/.*/*' 2>/dev/null | head -n1 || true)
+        if [ -n "$extracted" ]; then
+            extracted=$(dirname "$extracted")
+            break
+        fi
+        sleep 0.1
+    done
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+
+    if [ -z "$extracted" ] || [ ! -f "$extracted/shell.qml" ]; then
+        cleanup_tmp
+        return 1
+    fi
+
+    cp -aL "$extracted/." "$tmp_ui/"
+    chmod -R u+w "$tmp_ui"
+
+    if ! python3 "$PATCHER" "$tmp_ui"
+    then
+        cleanup_tmp
+        return 1
+    fi
+
+    touch "$tmp_ui/.wired-patched"
+    rm -rf "$UI_DIR"
+    mv "$tmp_ui" "$UI_DIR"
+    # Prune older cached binary hashes
+    find "$CACHE_ROOT" -mindepth 1 -maxdepth 1 -type d ! -name "$BIN_HASH" -exec rm -rf {} + 2>/dev/null || true
+    chmod -R u+w "$tmp_run" 2>/dev/null || true
+    rm -rf "$tmp_run" 2>/dev/null || true
+    return 0
+}
+
+mkdir -p "$CACHE_ROOT"
+if [ ! -f "$UI_DIR/.wired-patched" ]; then
+    if ! prepare_ui; then
+        exec "$DMS_BIN" run "$@"
+    fi
+fi
+
+exec "$DMS_BIN" run -c "$UI_DIR" "$@"

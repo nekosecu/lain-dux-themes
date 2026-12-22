@@ -1,0 +1,8 @@
+[core]
+hyprland dux-shell xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprland-guiutils
+konsole dolphin kio-extras breeze-icons plasma-integration kde-cli-tools
+qt6-svg qt6-multimedia matugen wl-clipboard wtype btop python curl
+adwaita-fonts ttf-ibm-plex noto-fonts noto-fonts-emoji
+
+[apps]
+firefox gwenview okular haruna ark cava ffmpegthumbs
