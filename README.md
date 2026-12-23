@@ -47,7 +47,7 @@ If you only want the essentials, `--minimal` skips Firefox, the image viewer, th
 
 ## Make it yours
 
-Most things, wallpaper included, can be changed in Settings (`Super+,`). Keyboard layout, monitors and autostart go in `~/.config/hypr/user.lua`, which updates never touch. If you use another terminal, browser or file manager, the keys will open that one when the default is missing.
+Most things can be changed in Settings (`Super+,`). There are two wallpapers, [indigo](wallpapers/lain-indigo.png) and [green](wallpapers/lain-green.png); press `Super+Y` to switch. Keyboard layout, monitors and autostart go in `~/.config/hypr/user.lua`, which updates never touch. If you use another terminal, browser or file manager, the keys will open that one when the default is missing.
 
 ## Good to know
 
